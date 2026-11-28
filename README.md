@@ -5,6 +5,24 @@
 > HomeKit firmware for ESP8266-based RATGDO v2.5-series devices is in maintenance mode.
 > HomeKit support on ESP8266 has always been fragile... the CPU performance and especially the limited memory size makes it challenging to support the HomeKit protocol.  While we have tried to maintain feature parity with the [ESP32-based firmware](https://github.com/ratgdo/homekit-ratgdo32), it is no longer possible to do so.  We have reached the limit of what will fit in the available memory and CPU.  Bugs found and fixed in the ESP32 version will be fixed in the ESP8266 version on a best-can-do basis.
 
+# RATGDO Slim downloads
+
+This fork packages firmware and hardware files for the RATGDO Slim (ESP8266, 1 MB flash).
+Install from the website: **https://ishankhatri90.github.io/ratgdo-homekit/**. Every file below is
+also attached to the [latest GitHub release](https://github.com/ishankhatri90/ratgdo-homekit/releases/latest).
+
+| What | File | In repo |
+|------|------|---------|
+| HomeKit 2.2.5, Security+ 2.0 | `ratgdo-homekit-2.2.5-esp8266-1mb.bin` | `docs/firmware/` |
+| HomeKit 2.2.5, Security+ 1.0 | `ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin` | `docs/firmware/` |
+| ESPHome, Security+ 2.0 / 1.0 (with Wi-Fi setup page) | `esphome-ratgdo-v25-1mb-secplus{2,1}-captive.bin` | `docs/firmware/` |
+| ESPHome, Security+ 2.0 / 1.0 (unmodified) | `esphome-ratgdo-v25-1mb-secplus{2,1}.bin` | `docs/firmware/` |
+| 3D-printable enclosure, top and bottom | `3DShell_PCB4_3_T.stl`, `3DShell_PCB4_3_B.stl` | [`docs/enclosure/`](docs/enclosure) |
+
+Repository layout: `src/`, `lib/`, `test/` firmware source · `esphome-captive/` ESPHome configs for the captive-portal builds ·
+`docs/` the website (GitHub Pages), its firmware, manifests and enclosure files. The `homekit-ratgdo-v*.bin` files in
+`docs/firmware/` are upstream history kept for the original flasher (`flash.html`).
+
 # What is HomeKit-RATGDO?
 
 HomeKit-ratgdo is alternative firmware for the ratgdo-series WiFi control boards that works
