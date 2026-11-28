@@ -34,11 +34,11 @@ if (analyticsRoot) {
     },
     "esphome-secplus2": {
       attempt: "install-esphome-secplus2-1mb.txt",
-      download: "esphome-ratgdo-v25-1mb-secplus2.bin",
+      download: ["esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],
     },
     "esphome-secplus1": {
       attempt: "install-esphome-secplus1-1mb.txt",
-      download: "esphome-ratgdo-v25-1mb-secplus1.bin",
+      download: ["esphome-ratgdo-v25-1mb-secplus1-captive.bin", "esphome-ratgdo-v25-1mb-secplus1.bin"],
     },
   };
 
@@ -54,7 +54,7 @@ if (analyticsRoot) {
 
       for (const [key, assets] of Object.entries(tracked)) {
         const attempts = counts.get(assets.attempt) ?? 0;
-        const downloads = counts.get(assets.download) ?? 0;
+        const downloads = [].concat(assets.download).reduce((sum, name) => sum + (counts.get(name) ?? 0), 0);
         attemptTotal += attempts;
         downloadTotal += downloads;
         document.querySelector(`[data-count="${key}-attempts"]`).textContent = number.format(attempts);
