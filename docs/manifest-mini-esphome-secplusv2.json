@@ -1,0 +1,18 @@
+{
+  "name": "RATGDO Mini (ESP8266 1 MB) - ESPHome \u00b7 Security+ 2.0",
+  "version": "ESPHome ratgdo 0981087",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 15,
+  "builds": [
+    {
+      "chipFamily": "ESP8266",
+      "parts": [
+        {
+          "path": "firmware/esphome-ratgdo-mini-1mb-secplusv2.factory.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "home_assistant_domain": "esphome"
+}
