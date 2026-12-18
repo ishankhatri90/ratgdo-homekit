@@ -1,0 +1,32 @@
+# Daily snapshot of the installer's GitHub counters (install starts and .bin downloads) into docs/install-log.csv,
+# shown on the Install counts page. GitHub only keeps running totals, so this is the history.
+name: Install count log
+
+on:
+  schedule:
+    - cron: "11 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=docs/install-log.csv
+          [ -f "$f" ] || echo "date,release,file,downloads" > "$f"
+          today=$(date -u +%F)
+          grep -q "^$today," "$f" && exit 0
+          for tag in v2.2.7-1mb v2.2.5-1mb; do
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+              --jq ".assets[] | select(.name | test(\"\\\\.(bin|txt)$\")) | \"$today,$tag,\(.name),\(.download_count)\"" >> "$f"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f"
+          git commit -m "chore: install count log $today" && git push

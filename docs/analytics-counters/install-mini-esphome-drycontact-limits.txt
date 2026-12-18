@@ -1,0 +1,1 @@
+Anonymous install-start counter for RATGDO Mini esphome-drycontact_limits.
