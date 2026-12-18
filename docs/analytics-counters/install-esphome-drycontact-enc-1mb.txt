@@ -1,0 +1,1 @@
+Anonymous install-start counter for RATGDO ESPHome dry contact + encoder ESP8266 1 MB.

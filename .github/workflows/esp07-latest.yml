@@ -66,16 +66,20 @@ jobs:
         run: for e in test_core test_integration test_performance test_hardware; do pio test -e $e; done
       - name: Build
         working-directory: hk
-        run: pio run -e esp07_1mb
+        run: pio run -e esp07_1mb -e esp07_1mb_secplus1
       - name: Size check (must fit the 1 MB app area)
         working-directory: hk
         run: |
-          size=$(stat -c%s .pio/build/esp07_1mb/firmware.bin)
-          echo "firmware.bin: $size bytes"
-          test "$size" -le 958448
+          for e in esp07_1mb esp07_1mb_secplus1; do
+            size=$(stat -c%s .pio/build/$e/firmware.bin)
+            echo "$e firmware.bin: $size bytes"
+            test "$size" -le 958448
+          done
       - run: |
           mkdir out
-          cp hk/.pio/build/esp07_1mb/firmware.bin "out/homekit-ratgdo-${{ needs.versions.outputs.homekit }}-esp07-1mb.bin"
+          v=${{ needs.versions.outputs.homekit }}
+          cp hk/.pio/build/esp07_1mb/firmware.bin "out/ratgdo-homekit-${v#v}-1mb.bin"
+          cp hk/.pio/build/esp07_1mb_secplus1/firmware.bin "out/ratgdo-homekit-${v#v}-1mb-secplus1.bin"
       - uses: actions/upload-artifact@v4
         with:
           name: homekit
@@ -126,8 +130,8 @@ jobs:
       - run: |
           mkdir out
           b=esp07/esphome/.esphome/build/ratgdoslim/.pioenvs/ratgdoslim
-          cp $b/firmware.factory.bin "out/esphome-ratgdo-esp07-1mb-${{ matrix.variant }}.factory.bin"
-          cp $b/firmware.ota.bin "out/esphome-ratgdo-esp07-1mb-${{ matrix.variant }}.ota.bin"
+          cp $b/firmware.factory.bin "out/esphome-ratgdo-1mb-${{ matrix.variant }}.factory.bin"
+          cp $b/firmware.ota.bin "out/esphome-ratgdo-1mb-${{ matrix.variant }}.ota.bin"
       - uses: actions/upload-artifact@v4
         with:
           name: esphome-${{ matrix.variant }}

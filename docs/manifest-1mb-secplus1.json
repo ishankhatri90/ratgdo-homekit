@@ -3,5 +3,15 @@
   "version": "2.2.7",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 60,
-  "builds": [{"chipFamily": "ESP8266", "parts": [{"path": "firmware/ratgdo-homekit-2.2.7-esp8266-1mb-secplus1.bin", "offset": 0}]}]
+  "builds": [
+    {
+      "chipFamily": "ESP8266",
+      "parts": [
+        {
+          "path": "firmware/ratgdo-homekit-2.2.7-1mb-secplus1.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
 }

@@ -8,10 +8,12 @@ ratgdo:
     number: GPIO14
     mode:
       input: true
+      pullup: true  # internal pull-up too: boards without IN A/IN B (Slim v1/v2) read idle, not floating
   encoder_pin_b:
     number: GPIO12
     mode:
       input: true
+      pullup: true  # internal pull-up too: boards without IN A/IN B (Slim v1/v2) read idle, not floating
   encoder_sensor: ${id_prefix}_encoder
   protocol: drycontact
 

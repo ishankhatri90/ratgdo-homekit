@@ -26,40 +26,28 @@ if (analyticsRoot) {
   const number = new Intl.NumberFormat();
   const tracked = {
     "homekit-secplus2": {
-      attempt: ["install-homekit-2.2.7-1mb.txt", "install-homekit-2.2.5-1mb.txt"],
-      download: ["ratgdo-homekit-2.2.7-esp8266-1mb.bin", "ratgdo-homekit-2.2.5-esp8266-1mb.bin"],
+      attempt: ["install-homekit-2.2.7-1mb.txt", "install-homekit-2.2.5-1mb.txt", "install-mini-homekit.txt"],
+      download: ["ratgdo-homekit-2.2.7-1mb.bin", "ratgdo-homekit-2.2.7-esp8266-1mb.bin", "ratgdo-homekit-2.2.7-mini-1mb.bin", "ratgdo-homekit-2.2.5-esp8266-1mb.bin"],
     },
     "homekit-secplus1": {
-      attempt: "install-homekit-secplus1-1mb.txt",
-      download: ["ratgdo-homekit-2.2.7-esp8266-1mb-secplus1.bin", "ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin"],
+      attempt: ["install-homekit-secplus1-1mb.txt"],
+      download: ["ratgdo-homekit-2.2.7-1mb-secplus1.bin", "ratgdo-homekit-2.2.7-esp8266-1mb-secplus1.bin", "ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin"],
     },
     "esphome-secplus2": {
-      attempt: "install-esphome-secplus2-1mb.txt",
-      download: ["esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],
+      attempt: ["install-esphome-secplus2-1mb.txt", "install-mini-esphome-secplusv2.txt"],
+      download: ["esphome-ratgdo-1mb-secplusv2.factory.bin", "esphome-ratgdo-1mb-secplusv2.ota.bin", "esphome-ratgdo-mini-1mb-secplusv2.factory.bin", "esphome-ratgdo-mini-1mb-secplusv2.ota.bin", "esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],
     },
     "esphome-secplus1": {
-      attempt: "install-esphome-secplus1-1mb.txt",
-      download: ["esphome-ratgdo-v25-1mb-secplus1-captive.bin", "esphome-ratgdo-v25-1mb-secplus1.bin"],
+      attempt: ["install-esphome-secplus1-1mb.txt", "install-mini-esphome-secplusv1.txt"],
+      download: ["esphome-ratgdo-1mb-secplusv1.factory.bin", "esphome-ratgdo-1mb-secplusv1.ota.bin", "esphome-ratgdo-mini-1mb-secplusv1.factory.bin", "esphome-ratgdo-mini-1mb-secplusv1.ota.bin", "esphome-ratgdo-v25-1mb-secplus1-captive.bin", "esphome-ratgdo-v25-1mb-secplus1.bin"],
     },
-    "mini-homekit": {
-      attempt: "install-mini-homekit.txt",
-      download: ["ratgdo-homekit-2.2.7-mini-1mb.bin"],
+    "esphome-drycontact-enc": {
+      attempt: ["install-esphome-drycontact-enc-1mb.txt", "install-mini-esphome-drycontact-enc.txt"],
+      download: ["esphome-ratgdo-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-1mb-drycontact_enc.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.ota.bin"],
     },
-    "mini-esphome-secplusv2": {
-      attempt: "install-mini-esphome-secplusv2.txt",
-      download: ["esphome-ratgdo-mini-1mb-secplusv2.factory.bin", "esphome-ratgdo-mini-1mb-secplusv2.ota.bin"],
-    },
-    "mini-esphome-secplusv1": {
-      attempt: "install-mini-esphome-secplusv1.txt",
-      download: ["esphome-ratgdo-mini-1mb-secplusv1.factory.bin", "esphome-ratgdo-mini-1mb-secplusv1.ota.bin"],
-    },
-    "mini-esphome-drycontact-enc": {
-      attempt: "install-mini-esphome-drycontact-enc.txt",
-      download: ["esphome-ratgdo-mini-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.ota.bin"],
-    },
-    "mini-esphome-drycontact-limits": {
-      attempt: "install-mini-esphome-drycontact-limits.txt",
-      download: ["esphome-ratgdo-mini-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.ota.bin"],
+    "esphome-drycontact-limits": {
+      attempt: ["install-esphome-drycontact-limits-1mb.txt", "install-mini-esphome-drycontact-limits.txt"],
+      download: ["esphome-ratgdo-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-1mb-drycontact_limits.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.ota.bin"],
     },
   };
 

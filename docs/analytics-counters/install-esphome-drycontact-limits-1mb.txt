@@ -1,0 +1,1 @@
+Anonymous install-start counter for RATGDO ESPHome dry contact + limit switches ESP8266 1 MB.

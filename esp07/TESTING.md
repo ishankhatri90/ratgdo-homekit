@@ -1,14 +1,16 @@
-# ESP-07 1 MB firmware: build and bench test
+# RATGDO Slim and Mini (ESP8266, 1 MB) firmware: build and bench test
+
+One set of builds for both boards. The Slim v1.00/v2.00 has no buzzer and no IN A/IN B inputs, so on it those features stay idle (D8 is unconnected there; IN A/IN B read idle through the internal pull-ups).
 
 The workflow `.github/workflows/esp07-latest.yml` builds every Monday (or from **Actions → Run workflow**):
 
 | File | Firmware | Flash |
 |---|---|---|
-| `homekit-ratgdo-vX.Y.Z-esp07-1mb.bin` | latest homekit-ratgdo release + `homekit-esp07.patch`. Sec+2, Sec+1 and dry contact are chosen on the web page. | USB only. At ~810 KB it leaves no room for a Wi-Fi update on 1 MB. |
-| `esphome-ratgdo-esp07-1mb-secplusv2.*.bin` | ESPHome, Security+ 2.0 | `factory` over USB, `ota` over Wi-Fi |
-| `esphome-ratgdo-esp07-1mb-secplusv1.*.bin` | ESPHome, Security+ 1.0 | same |
-| `esphome-ratgdo-esp07-1mb-drycontact_enc.*.bin` | ESPHome, dry contact + quadrature encoder on IN A/IN B | same |
-| `esphome-ratgdo-esp07-1mb-drycontact_limits.*.bin` | ESPHome, dry contact + open/close limit switches on IN A/IN B | same |
+| `ratgdo-homekit-X.Y.Z-1mb.bin`, `…-1mb-secplus1.bin` | latest homekit-ratgdo release + `homekit-esp07.patch`, first boot in Sec+2 or Sec+1. Sec+2, Sec+1 and dry contact are chosen on the web page. | USB only. At ~810 KB it leaves no room for a Wi-Fi update on 1 MB. |
+| `esphome-ratgdo-1mb-secplusv2.*.bin` | ESPHome, Security+ 2.0 | `factory` over USB, `ota` over Wi-Fi |
+| `esphome-ratgdo-1mb-secplusv1.*.bin` | ESPHome, Security+ 1.0 | same |
+| `esphome-ratgdo-1mb-drycontact_enc.*.bin` | ESPHome, dry contact + quadrature encoder on IN A/IN B | same |
+| `esphome-ratgdo-1mb-drycontact_limits.*.bin` | ESPHome, dry contact + open/close limit switches on IN A/IN B | same |
 
 A run only publishes when upstream changed (new HomeKit release or new esphome-ratgdo commit), as a **pre-release**.
 A red run means upstream changed something the patch or the configs depend on: read the failed step.

@@ -14,6 +14,7 @@ binary_sensor:
       inverted: true
       mode:
         input: true
+        pullup: true  # internal pull-up too: boards without IN A/IN B (Slim v1/v2) read idle, not floating
     name: "Open limit switch"
     entity_category: diagnostic
     filters:
@@ -25,6 +26,7 @@ binary_sensor:
       inverted: true
       mode:
         input: true
+        pullup: true  # internal pull-up too: boards without IN A/IN B (Slim v1/v2) read idle, not floating
     name: "Close limit switch"
     entity_category: diagnostic
     filters:
