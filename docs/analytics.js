@@ -33,6 +33,14 @@ if (analyticsRoot) {
       attempt: ["install-homekit-secplus1-1mb.txt"],
       download: ["ratgdo-homekit-2.2.7-1mb-secplus1.bin", "ratgdo-homekit-2.2.7-esp8266-1mb-secplus1.bin", "ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin"],
     },
+    "homekit-drycontact-enc": {
+      attempt: ["install-homekit-drycontact-enc-1mb.txt"],
+      download: ["ratgdo-homekit-2.2.7-1mb-drycontact-enc.bin"],
+    },
+    "homekit-drycontact-limits": {
+      attempt: ["install-homekit-drycontact-limits-1mb.txt"],
+      download: ["ratgdo-homekit-2.2.7-1mb-drycontact-limits.bin"],
+    },
     "esphome-secplus2": {
       attempt: ["install-esphome-secplus2-1mb.txt", "install-mini-esphome-secplusv2.txt"],
       download: ["esphome-ratgdo-1mb-secplusv2.factory.bin", "esphome-ratgdo-1mb-secplusv2.ota.bin", "esphome-ratgdo-mini-1mb-secplusv2.factory.bin", "esphome-ratgdo-mini-1mb-secplusv2.ota.bin", "esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],

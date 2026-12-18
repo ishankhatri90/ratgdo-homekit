@@ -1,0 +1,1 @@
+Anonymous install-start counter for RATGDO HomeKit 2.2.7 dry contact + encoder ESP8266 1 MB.

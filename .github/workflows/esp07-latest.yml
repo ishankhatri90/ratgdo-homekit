@@ -66,11 +66,11 @@ jobs:
         run: for e in test_core test_integration test_performance test_hardware; do pio test -e $e; done
       - name: Build
         working-directory: hk
-        run: pio run -e esp07_1mb -e esp07_1mb_secplus1
+        run: pio run -e esp07_1mb -e esp07_1mb_secplus1 -e esp07_1mb_drycontact -e esp07_1mb_drycontact_enc
       - name: Size check (must fit the 1 MB app area)
         working-directory: hk
         run: |
-          for e in esp07_1mb esp07_1mb_secplus1; do
+          for e in esp07_1mb esp07_1mb_secplus1 esp07_1mb_drycontact esp07_1mb_drycontact_enc; do
             size=$(stat -c%s .pio/build/$e/firmware.bin)
             echo "$e firmware.bin: $size bytes"
             test "$size" -le 958448
@@ -80,6 +80,8 @@ jobs:
           v=${{ needs.versions.outputs.homekit }}
           cp hk/.pio/build/esp07_1mb/firmware.bin "out/ratgdo-homekit-${v#v}-1mb.bin"
           cp hk/.pio/build/esp07_1mb_secplus1/firmware.bin "out/ratgdo-homekit-${v#v}-1mb-secplus1.bin"
+          cp hk/.pio/build/esp07_1mb_drycontact/firmware.bin "out/ratgdo-homekit-${v#v}-1mb-drycontact-limits.bin"
+          cp hk/.pio/build/esp07_1mb_drycontact_enc/firmware.bin "out/ratgdo-homekit-${v#v}-1mb-drycontact-enc.bin"
       - uses: actions/upload-artifact@v4
         with:
           name: homekit
