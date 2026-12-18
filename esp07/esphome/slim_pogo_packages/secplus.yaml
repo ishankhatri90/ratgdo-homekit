@@ -1,0 +1,59 @@
+# Entities shared by Security+ 1.0 and 2.0 (upstream base_secplusv1.yaml set, minus the dry-contact
+# inputs and status outputs, which have no GPIOs on this board). Included by secplusv1.yaml / secplusv2.yaml.
+ratgdo:
+  on_sync_failed:
+    then:
+      - homeassistant.action:
+          action: persistent_notification.create
+          data:
+            title: "${friendly_name} sync failed"
+            message: "Failed to communicate with garage opener on startup."
+            notification_id: "esphome_ratgdo_${id_prefix}_sync_failed"
+
+lock:
+  - platform: ratgdo
+    id: ${id_prefix}_lock_remotes
+    name: "Lock remotes"
+
+binary_sensor:
+  - platform: ratgdo
+    type: motion
+    id: ${id_prefix}_motion
+    name: "Motion"
+    device_class: motion
+  - platform: ratgdo
+    type: button
+    id: ${id_prefix}_button
+    name: "Button"
+    entity_category: diagnostic
+
+number:
+  - platform: ratgdo
+    id: ${id_prefix}_client_id
+    type: client_id
+    entity_category: config
+    name: "Client ID"
+    mode: box
+
+light:
+  - platform: ratgdo
+    id: ${id_prefix}_light
+    name: "Light"
+
+button:
+  - platform: template
+    id: ${id_prefix}_query_status
+    entity_category: diagnostic
+    name: "Query status"
+    on_press:
+      then:
+        lambda: !lambda |-
+          id($id_prefix).query_status();
+  - platform: template
+    id: ${id_prefix}_sync
+    name: "Sync"
+    entity_category: diagnostic
+    on_press:
+      then:
+        lambda: !lambda |-
+          id($id_prefix).sync();

@@ -1,0 +1,137 @@
+# Weekly builds of the latest upstream firmware for the ratgdo ESP-07 (1 MB) slim/mini boards.
+# HomeKit: latest ratgdo/homekit-ratgdo release + esp07/homekit-esp07.patch (buzzer on D8, encoder, 1 MB).
+# ESPHome: esp07/esphome configs against the latest ratgdo/esphome-ratgdo main (Sec+2, Sec+1, dry contact + encoder,
+# dry contact + limit switches), all with the configurable pre-close beep.
+# Publishes a pre-release only when an upstream version changed; a failed patch or compile fails the run.
+name: ESP-07 1 MB builds (latest upstream)
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      homekit: ${{ steps.v.outputs.homekit }}
+      esphome: ${{ steps.v.outputs.esphome }}
+      tag: ${{ steps.v.outputs.tag }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hk=$(gh api repos/ratgdo/homekit-ratgdo/releases/latest --jq .tag_name)
+          es=$(git ls-remote https://github.com/ratgdo/esphome-ratgdo refs/heads/main | cut -c1-40)
+          tag="esp07-hk${hk#v}-esphome-${es:0:7}"
+          echo "homekit=$hk" >> "$GITHUB_OUTPUT"
+          echo "esphome=$es" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=true"; else echo "exists=false"; fi >> "$GITHUB_OUTPUT"
+
+  homekit:
+    needs: versions
+    if: needs.versions.outputs.exists != 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fork
+      - uses: actions/checkout@v4
+        with:
+          repository: ratgdo/homekit-ratgdo
+          ref: ${{ needs.versions.outputs.homekit }}
+          submodules: recursive
+          path: hk
+      - name: Apply ESP-07 patch
+        working-directory: hk
+        run: |
+          git apply ../fork/esp07/homekit-esp07.patch
+          cat ../fork/esp07/esp07.ini >> platformio.ini
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('hk/platformio.ini') }}
+      - run: pip install platformio
+      - name: Unit tests (upstream, native)
+        working-directory: hk
+        run: for e in test_core test_integration test_performance test_hardware; do pio test -e $e; done
+      - name: Build
+        working-directory: hk
+        run: pio run -e esp07_1mb
+      - name: Size check (must fit the 1 MB app area)
+        working-directory: hk
+        run: |
+          size=$(stat -c%s .pio/build/esp07_1mb/firmware.bin)
+          echo "firmware.bin: $size bytes"
+          test "$size" -le 958448
+      - run: |
+          mkdir out
+          cp hk/.pio/build/esp07_1mb/firmware.bin "out/homekit-ratgdo-${{ needs.versions.outputs.homekit }}-esp07-1mb.bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homekit
+          path: out/*
+
+  esphome:
+    needs: versions
+    if: needs.versions.outputs.exists != 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [secplusv2, secplusv1, drycontact_enc, drycontact_limits]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: esphome-pio-${{ matrix.variant }}-${{ needs.versions.outputs.esphome }}
+          restore-keys: esphome-pio-${{ matrix.variant }}-
+      - run: pip install esphome
+      - name: Point the configs at the latest esphome-ratgdo
+        working-directory: esp07/esphome
+        run: sed -i -E 's/^(\s*ref:\s*)[0-9a-f]{40}/\1${{ needs.versions.outputs.esphome }}/' slim_pogo_packages/common.yaml
+      - name: Compile
+        working-directory: esp07/esphome
+        run: esphome compile slim-pogo_${{ matrix.variant }}.yaml
+      - run: |
+          mkdir out
+          b=esp07/esphome/.esphome/build/ratgdoslim/.pioenvs/ratgdoslim
+          cp $b/firmware.factory.bin "out/esphome-ratgdo-esp07-1mb-${{ matrix.variant }}.factory.bin"
+          cp $b/firmware.ota.bin "out/esphome-ratgdo-esp07-1mb-${{ matrix.variant }}.ota.bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esphome-${{ matrix.variant }}
+          path: out/*
+
+  release:
+    needs: [versions, homekit, esphome]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Pre-release (untested on hardware until you run esp07/TESTING.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versions.outputs.tag }}
+        run: |
+          cd out && sha256sum * > SHA256SUMS
+          gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+            --title "ESP-07 1 MB: HomeKit ${{ needs.versions.outputs.homekit }}, ESPHome ratgdo ${TAG##*-}" \
+            --notes "Automatic build of the latest upstream firmware for the ESP-07 1 MB boards. Flash HomeKit over USB (too big for Wi-Fi updates on 1 MB). ESPHome: *.factory.bin over USB, *.ota.bin for Wi-Fi updates. Untested until checked on the bench (esp07/TESTING.md)." \
+            *

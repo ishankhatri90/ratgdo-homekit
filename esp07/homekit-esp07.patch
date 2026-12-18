@@ -1,0 +1,172 @@
+diff --git a/src/comms.cpp b/src/comms.cpp
+index 5a682b2..4c623de 100644
+--- a/src/comms.cpp
++++ b/src/comms.cpp
+@@ -2166,7 +2166,7 @@ void comms_loop_sec2()
+             /* Not sure we should trigger on this, use status message instead...
+             ESP_LOGD(TAG, "Obstruction: Obstructed (Obst packet) (%s)", timeString());
+             notify_homekit_obstruction(true);
+-            digitalWrite(STATUS_OBST_PIN, false);
++            write_pin(STATUS_OBST_PIN, false);
+             */
+             if (motionTriggers.bit.obstruction)
+             {
+@@ -3034,7 +3034,7 @@ void TTCtimerFn(void (*callback)(), bool light, bool sound)
+                 }
+             }
+         }
+-#ifdef RATGDO32_DISCO
++#ifdef RATGDO_BEEPER
+         if (sound)
+         {
+             tone(BEEPER_PIN, 1300, 125);
+@@ -3091,7 +3091,7 @@ void TTCtimerFn(void (*callback)(), bool light, bool sound)
+ void delayFnCall(uint32_t ms, void (*callback)())
+ {
+     bool light = userConfig->getTTClight(); // Whether to flash light during delay
+-#ifdef RATGDO32_DISCO
++#ifdef RATGDO_BEEPER
+     bool sound = userConfig->getTTCsound(); // Whether to beep during delay
+ #else
+     bool sound = false; // No sound option for non-disco boards
+diff --git a/src/config.cpp b/src/config.cpp
+index de27bd9..61943c3 100644
+--- a/src/config.cpp
++++ b/src/config.cpp
+@@ -160,6 +160,8 @@ static configSetting settings_defaults[] PROGMEM = {
+     {cfg_laserHomeKit, false, false, true, helperLaser}, // call fn to enable/disable HomeKit accessories
+     {cfg_laserOnDoorOpen, false, false, false, NULL},
+     {cfg_assistDuration, false, false, 60, NULL},
++#endif
++#ifdef RATGDO_BEEPER
+     {cfg_TTCsound, false, false, true, NULL},
+ #endif
+     {cfg_builtInTTC, false, false, 0, helperBuiltInTTC},
+diff --git a/src/config.h b/src/config.h
+index fb83d76..52d0d10 100644
+--- a/src/config.h
++++ b/src/config.h
+@@ -66,6 +66,7 @@ constexpr char cfg_wwwUsername[] PROGMEM = "wwwUsername";
+ constexpr char cfg_wwwCredentials[] PROGMEM = "wwwCredentials";
+ constexpr char cfg_GDOSecurityType[] PROGMEM = "GDOSecurityType";
+ constexpr char cfg_TTCseconds[] PROGMEM = "TTCseconds";
++constexpr char cfg_TTCsound[] PROGMEM = "TTCsound";
+ constexpr char cfg_TTClight[] PROGMEM = "TTClight";
+ constexpr char cfg_rebootSeconds[] PROGMEM = "rebootSeconds";
+ constexpr char cfg_LEDidle[] PROGMEM = "LEDidle";
+@@ -109,7 +110,6 @@ constexpr char cfg_laserEnabled[] PROGMEM = "laserEnabled";
+ constexpr char cfg_laserHomeKit[] PROGMEM = "laserHomeKit";
+ constexpr char cfg_laserOnDoorOpen[] PROGMEM = "laserOnDoorOpen";
+ constexpr char cfg_assistDuration[] PROGMEM = "assistDuration";
+-constexpr char cfg_TTCsound[] PROGMEM = "TTCsound";
+ #endif
+ constexpr char cfg_occupancyDuration[] PROGMEM = "occupancyDuration";
+ constexpr char cfg_enableIPv6[] PROGMEM = "enableIPv6";
+@@ -194,6 +194,7 @@ public:
+     const char *getwwwCredentials() { return (std::get<configStr>(get(cfg_wwwCredentials)).str); };
+     uint32_t getGDOSecurityType() { return std::get<int>(get(cfg_GDOSecurityType)); };
+     uint32_t getTTCseconds() { return std::get<int>(get(cfg_TTCseconds)); };
++    bool getTTCsound() { return std::get<bool>(get(cfg_TTCsound)); };
+     bool getTTClight() { return std::get<bool>(get(cfg_TTClight)); };
+     uint32_t getRebootSeconds() { return std::get<int>(get(cfg_rebootSeconds)); };
+     uint32_t getLEDidle() { return std::get<int>(get(cfg_LEDidle)); };
+@@ -233,7 +234,6 @@ public:
+     bool getVehicleArrivingHomeKit() { return std::get<bool>(get(cfg_vehicleArrivingHomeKit)); };
+     bool getVehicleDepartingHomeKit() { return std::get<bool>(get(cfg_vehicleDepartingHomeKit)); };
+     uint32_t getAssistDuration() { return std::get<int>(get(cfg_assistDuration)); };
+-    bool getTTCsound() { return std::get<bool>(get(cfg_TTCsound)); };
+ #endif
+ #ifndef ESP8266
+     bool getStopDoorHomeKit() { return std::get<bool>(get(cfg_stopDoorHomeKit)); };
+diff --git a/src/homekit.cpp b/src/homekit.cpp
+index c0ccd81..ad3916e 100644
+--- a/src/homekit.cpp
++++ b/src/homekit.cpp
+@@ -1066,6 +1066,8 @@ boolean DEV_Info::update()
+     led.flash(2000);
+ #ifdef RATGDO32_DISCO
+     laser.flash(2000);
++#endif
++#ifdef RATGDO_BEEPER
+     tone(BEEPER_PIN, 1300);
+     delay(500);
+     tone(BEEPER_PIN, 2000);
+diff --git a/src/homekit.h b/src/homekit.h
+index 78fa3c9..b30a081 100644
+--- a/src/homekit.h
++++ b/src/homekit.h
+@@ -34,6 +34,11 @@ extern bool homekit_setup_done;
+ #ifdef ESP8266
+ // On ESP8266 we have our own HomeKit module
+ void homekit_loop();
++#ifdef RATGDO_ENCODER
++// ESP8266 HomeKit has no "manually operated" sensor; the encoder still drives door state
++inline bool enable_service_homekit_manually_operated(bool enable) { return false; }
++inline void notify_homekit_manually_operated(bool state) {}
++#endif
+ 
+ #else // not ESP8266
+ // One ESP32 we use HomeSpan module.
+diff --git a/src/ratgdo.h b/src/ratgdo.h
+index ddb4c06..dc734a0 100644
+--- a/src/ratgdo.h
++++ b/src/ratgdo.h
+@@ -65,13 +65,23 @@ typedef int8_t gpio_num_t;
+ #define UART_RX_GPIO D2 // red control terminal / GarageDoorOpener (UART1 RX)
+ 
+ #define INPUT_OBST_GPIO D7        // black obstruction sensor terminal
++#ifdef RATGDO_ESP07
++// ratgdo ESP-07 slim/mini boards: passive buzzer (low-side MOSFET) on D8, no status outputs
++#define BEEPER_GPIO D8
++#define STATUS_OBST_GPIO -1
++#else
+ #define STATUS_OBST_GPIO D8       // output for obstruction status, HIGH for obstructed, LOW for clear
++#endif
+ #define STATUS_DOOR_GPIO D0       // output door status, HIGH for open, LOW for closed
+ #define DRY_CONTACT_OPEN_GPIO D5  // dry contact for open door limit switch
+ #define DRY_CONTACT_CLOSE_GPIO D6 // dry contact for close door limit switch
+ #define DRY_CONTACT_LIGHT_GPIO D3 // dry contact for light toggle switch
+ #define DISCRETE_OPEN_GPIO D0     // alternative (or in addition) to toggle, can use discrete open control
++#ifdef RATGDO_ESP07
++#define DISCRETE_CLOSE_GPIO -1
++#else
+ #define DISCRETE_CLOSE_GPIO D8    // alternative (or in addition) to toggle, can use discrete close control
++#endif
+ #define LED_GPIO LED_BUILTIN      // built-in LED for ESP8266 boards
+ #ifndef LED_ON_STATE
+ #define LED_ON_STATE LOW
+@@ -149,8 +159,11 @@ const gpio_num_t STATUS_DOOR_PIN = (gpio_num_t)STATUS_DOOR_GPIO;
+ const gpio_num_t STATUS_OBST_PIN = (gpio_num_t)STATUS_OBST_GPIO;
+ const gpio_num_t DISCRETE_OPEN_PIN = (gpio_num_t)DISCRETE_OPEN_GPIO;   // alternative (or in addition) to toggle, can use discrete open control
+ const gpio_num_t DISCRETE_CLOSE_PIN = (gpio_num_t)DISCRETE_CLOSE_GPIO; // alternative (or in addition) to toggle, can use discrete close control
+-#ifdef RATGDO32_DISCO
++#if defined(RATGDO32_DISCO) || defined(RATGDO_ESP07)
++#define RATGDO_BEEPER
+ const gpio_num_t BEEPER_PIN = (gpio_num_t)BEEPER_GPIO;
++#endif
++#ifdef RATGDO32_DISCO
+ const gpio_num_t LASER_PIN = (gpio_num_t)LASER_GPIO;
+ const gpio_num_t SENSOR_SDA_PIN = (gpio_num_t)SENSOR_SDA_GPIO;
+ const gpio_num_t SENSOR_SCL_PIN = (gpio_num_t)SENSOR_SCL_GPIO;
+diff --git a/src/web.cpp b/src/web.cpp
+index 922b49f..02005fe 100644
+--- a/src/web.cpp
++++ b/src/web.cpp
+@@ -1079,7 +1079,6 @@ void build_status_json(char *json)
+         JSON_ADD_BOOL(cfg_laserOnDoorOpen, userConfig->getLaserOnDoorOpen());
+     }
+     JSON_ADD_INT(cfg_assistDuration, userConfig->getAssistDuration());
+-    JSON_ADD_BOOL(cfg_TTCsound, userConfig->getTTCsound());
+ #endif
+     JSON_ADD_BOOL(cfg_homespanCLI, userConfig->getEnableHomeSpanCLI());
+     JSON_ADD_BOOL(cfg_motionHomeKit, userConfig->getMotionHomeKit());
+@@ -1088,6 +1087,9 @@ void build_status_json(char *json)
+     JSON_ADD_INT("webRequests", request_count);
+     JSON_ADD_INT("webMaxResponseTime", max_response_time);
+     JSON_ADD_INT("ttcActive", is_ttc_active());
++#ifdef RATGDO_BEEPER
++    JSON_ADD_BOOL(cfg_TTCsound, userConfig->getTTCsound());
++#endif
+     JSON_END();
+ }
+ 

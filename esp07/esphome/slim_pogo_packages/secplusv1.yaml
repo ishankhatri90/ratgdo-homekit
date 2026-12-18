@@ -1,0 +1,22 @@
+# Security+ 1.0 (purple, brown, orange or red learn button, or jackshaft 8500/RJ020 and 8500C/RJ020C). Upstream base_secplusv1.yaml.
+packages:
+  secplus: !include secplus.yaml
+
+ratgdo:
+  protocol: secplusv1
+
+# esphome-ratgdo >= 2026.12 runs Security+ on ESPHome's software UART on the GDO pins (inverted by the transistors).
+uart:
+  tx_pin:
+    number: GPIO5
+    inverted: true
+    allow_other_uses: true
+  rx_pin:
+    number: GPIO4
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+    allow_other_uses: true
+  baud_rate: 1200
+  parity: EVEN

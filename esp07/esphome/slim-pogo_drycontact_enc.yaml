@@ -1,0 +1,14 @@
+# ratgdo-slim Pogo (ESP-07 D1 Mini), dry-contact (push-button) opener with a door encoder on IN A/IN B.
+# Shared config lives in slim_pogo_packages/; keep that folder next to this file when compiling.
+substitutions:
+  id_prefix: ratgdoslim
+  friendly_name: "ratgdo-slim"
+
+esphome:
+  project:
+    name: ratgdo.slim_pogo_drycontact_enc
+    version: "1.0"
+
+packages:
+  common: !include slim_pogo_packages/common.yaml
+  protocol: !include slim_pogo_packages/drycontact_enc.yaml

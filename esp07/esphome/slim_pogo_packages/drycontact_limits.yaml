@@ -1,0 +1,31 @@
+# Dry-contact opener with open/close limit switches on IN A (D5/GPIO14, open) and IN B (D6/GPIO12, close),
+# external 10k pull-ups on the board, switch to ground. Upstream base_drycontact.yaml. GDO TX (GPIO5) pulses the
+# opener's push-button terminal.
+ratgdo:
+  dry_contact_open_sensor: ${id_prefix}_dry_contact_open
+  dry_contact_close_sensor: ${id_prefix}_dry_contact_close
+  protocol: drycontact
+
+binary_sensor:
+  - platform: gpio
+    id: ${id_prefix}_dry_contact_open
+    pin:
+      number: GPIO14
+      inverted: true
+      mode:
+        input: true
+    name: "Open limit switch"
+    entity_category: diagnostic
+    filters:
+      - delayed_on_off: 500ms
+  - platform: gpio
+    id: ${id_prefix}_dry_contact_close
+    pin:
+      number: GPIO12
+      inverted: true
+      mode:
+        input: true
+    name: "Close limit switch"
+    entity_category: diagnostic
+    filters:
+      - delayed_on_off: 500ms

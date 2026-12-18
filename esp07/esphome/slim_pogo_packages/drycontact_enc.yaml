@@ -1,0 +1,42 @@
+# Dry-contact opener with a quadrature door encoder on the IN A/IN B terminal (IN A D5/GPIO14, IN B D6/GPIO12,
+# external 10k pull-ups on the board). Upstream base_drycontact_enc.yaml. The door is driven by pulsing
+# GDO TX (GPIO5): the AO3400A shorts the opener's push-button terminal to ground, like a wall button; the encoder gives
+# position and the open/closed limits after calibration. Upstream's optional discrete_open/close outputs
+# are not fitted on this board (single-button openers do not need them).
+ratgdo:
+  encoder_pin_a:
+    number: GPIO14
+    mode:
+      input: true
+  encoder_pin_b:
+    number: GPIO12
+    mode:
+      input: true
+  encoder_sensor: ${id_prefix}_encoder
+  protocol: drycontact
+
+sensor:
+  - platform: ratgdo
+    id: ${id_prefix}_encoder
+    type: encoder
+    name: "Encoder"
+    unit_of_measurement: "steps"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+
+switch:
+  - platform: ratgdo
+    id: ${id_prefix}_reverse_encoder
+    type: reverse_encoder
+    name: "Encoder Reverse"
+    entity_category: config
+
+button:
+  - platform: template
+    id: ${id_prefix}_reset_calibration
+    name: "Encoder Calibration Reset"
+    entity_category: config
+    on_press:
+      then:
+        lambda: !lambda |-
+          id($id_prefix).reset_encoder_calibration();

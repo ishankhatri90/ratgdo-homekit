@@ -1,0 +1,14 @@
+# ratgdo-slim Pogo (ESP-07 D1 Mini), Security+ 1.0 opener (purple, brown, orange or red learn button, or jackshaft 8500/RJ020 and 8500C/RJ020C).
+# Shared config lives in slim_pogo_packages/; keep that folder next to this file when compiling.
+substitutions:
+  id_prefix: ratgdoslim
+  friendly_name: "ratgdo-slim"
+
+esphome:
+  project:
+    name: ratgdo.slim_pogo_secplusv1
+    version: "1.0"
+
+packages:
+  common: !include slim_pogo_packages/common.yaml
+  protocol: !include slim_pogo_packages/secplusv1.yaml

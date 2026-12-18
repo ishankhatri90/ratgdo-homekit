@@ -1,0 +1,83 @@
+# Security+ 2.0 (yellow learn button, except jackshaft 8500/RJ020 and 8500C/RJ020C). Upstream base.yaml: the Sec+1 set plus
+# learn, openings, paired devices, motor and rolling code.
+packages:
+  secplus: !include secplus.yaml
+
+ratgdo:
+  protocol: secplusv2
+
+# esphome-ratgdo >= 2026.12 runs Security+ on ESPHome's software UART on the GDO pins (inverted by the transistors).
+uart:
+  tx_pin:
+    number: GPIO5
+    inverted: true
+    allow_other_uses: true
+  rx_pin:
+    number: GPIO4
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+    allow_other_uses: true
+  baud_rate: 9600
+  # Security+ 2.0 packets start with 0x55, so the receiver times it to match the opener's baud rate
+  auto_baud_sync_byte: 0x55
+
+api:
+  actions:
+    - action: wipe_devices_from_gdo_memory
+      variables:
+        devices_to_wipe: string
+      then:
+        - lambda: !lambda |-
+            id($id_prefix).clear_paired_devices(devices_to_wipe);
+
+switch:
+  - platform: ratgdo
+    id: ${id_prefix}_learn
+    type: learn
+    name: "Learn"
+    icon: mdi:plus-box
+    entity_category: config
+
+sensor:
+  - platform: ratgdo
+    id: ${id_prefix}_openings
+    type: openings
+    entity_category: diagnostic
+    name: "Openings"
+    unit_of_measurement: "openings"
+    icon: mdi:open-in-app
+  - platform: ratgdo
+    id: ${id_prefix}_paired_devices_total
+    type: paired_devices_total
+    entity_category: diagnostic
+    name: "Paired Devices"
+    icon: mdi:remote
+
+binary_sensor:
+  - platform: ratgdo
+    type: motor
+    id: ${id_prefix}_motor
+    name: "Motor"
+    device_class: running
+    entity_category: diagnostic
+
+number:
+  - platform: ratgdo
+    id: ${id_prefix}_rolling_code_counter
+    type: rolling_code_counter
+    entity_category: config
+    name: "Rolling code counter"
+    mode: box
+    unit_of_measurement: "codes"
+
+button:
+  - platform: template
+    id: ${id_prefix}_query_openings
+    name: "Query openings"
+    entity_category: diagnostic
+    on_press:
+      then:
+        lambda: !lambda |-
+          id($id_prefix).query_openings();
