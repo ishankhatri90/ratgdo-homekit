@@ -30,10 +30,22 @@ index 5a682b2..4c623de 100644
  #else
      bool sound = false; // No sound option for non-disco boards
 diff --git a/src/config.cpp b/src/config.cpp
-index de27bd9..61943c3 100644
+index de27bd9..6ece534 100644
 --- a/src/config.cpp
 +++ b/src/config.cpp
-@@ -160,6 +160,8 @@ static configSetting settings_defaults[] PROGMEM = {
+@@ -119,7 +119,11 @@ static configSetting settings_defaults[] PROGMEM = {
+     {cfg_wwwUsername, false, false, (configStr){sizeof(usernameBuf), usernameBuf}, NULL},
+     //  Credentials are MD5 Hash... server.credentialHash(username, realm, "password");
+     {cfg_wwwCredentials, false, false, (configStr){sizeof(credentialsBuf), credentialsBuf}, NULL},
++#ifdef RATGDO_SECPLUS1_DEFAULT
++    {cfg_GDOSecurityType, true, false, 1, helperGDOSecurityType}, // call fn to reset door
++#else
+     {cfg_GDOSecurityType, true, false, 2, helperGDOSecurityType}, // call fn to reset door
++#endif
+     {cfg_TTCseconds, false, false, 5, NULL},
+     {cfg_TTClight, false, false, true, NULL},
+     {cfg_rebootSeconds, true, true, 0, NULL},
+@@ -160,6 +164,8 @@ static configSetting settings_defaults[] PROGMEM = {
      {cfg_laserHomeKit, false, false, true, helperLaser}, // call fn to enable/disable HomeKit accessories
      {cfg_laserOnDoorOpen, false, false, false, NULL},
      {cfg_assistDuration, false, false, 60, NULL},

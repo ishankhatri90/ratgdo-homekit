@@ -9,7 +9,7 @@ RATGDO board with a 1 MB ESP-07 (ESP8266) module.
 
 ## What's here
 
-- **Firmware for 1 MB flash:** HomeKit 2.2.5 (Security+ 2.0 and 1.0) and ESPHome with a Wi-Fi setup page.
+- **Firmware for 1 MB flash:** HomeKit 2.2.7 (Security+ 2.0 and 1.0) and ESPHome with a Wi-Fi setup page.
 - **3D-printable case:** STL files in [`docs/enclosure/`](docs/enclosure).
 - **Modified PCB** for the ESP-07.
 

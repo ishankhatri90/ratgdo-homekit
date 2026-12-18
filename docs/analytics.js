@@ -1,5 +1,6 @@
-const RELEASE_API = "https://api.github.com/repos/ishankhatri90/ratgdo-homekit/releases/tags/v2.2.5-1mb";
-const RELEASE_DOWNLOAD = "https://github.com/ishankhatri90/ratgdo-homekit/releases/download/v2.2.5-1mb/";
+// Counters live on the current release; totals add up every release listed.
+const RELEASE_TAGS = ["v2.2.7-1mb", "v2.2.5-1mb"];
+const RELEASE_DOWNLOAD = `https://github.com/ishankhatri90/ratgdo-homekit/releases/download/${RELEASE_TAGS[0]}/`;
 
 document.addEventListener("click", (event) => {
   const trigger = event.composedPath().find(
@@ -25,12 +26,12 @@ if (analyticsRoot) {
   const number = new Intl.NumberFormat();
   const tracked = {
     "homekit-secplus2": {
-      attempt: "install-homekit-2.2.5-1mb.txt",
-      download: "ratgdo-homekit-2.2.5-esp8266-1mb.bin",
+      attempt: ["install-homekit-2.2.7-1mb.txt", "install-homekit-2.2.5-1mb.txt"],
+      download: ["ratgdo-homekit-2.2.7-esp8266-1mb.bin", "ratgdo-homekit-2.2.5-esp8266-1mb.bin"],
     },
     "homekit-secplus1": {
       attempt: "install-homekit-secplus1-1mb.txt",
-      download: "ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin",
+      download: ["ratgdo-homekit-2.2.7-esp8266-1mb-secplus1.bin", "ratgdo-homekit-2.2.5-esp8266-1mb-secplus1.bin"],
     },
     "esphome-secplus2": {
       attempt: "install-esphome-secplus2-1mb.txt",
@@ -42,18 +43,22 @@ if (analyticsRoot) {
     },
   };
 
-  fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" } })
-    .then((response) => {
-      if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
-      return response.json();
-    })
-    .then((release) => {
-      const counts = new Map(release.assets.map((asset) => [asset.name, asset.download_count]));
+  Promise.all(RELEASE_TAGS.map((tag) =>
+    fetch(`https://api.github.com/repos/ishankhatri90/ratgdo-homekit/releases/tags/${tag}`, { headers: { Accept: "application/vnd.github+json" } })
+      .then((response) => {
+        if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+        return response.json();
+      })))
+    .then((releases) => {
+      const counts = new Map();
+      for (const asset of releases.flatMap((release) => release.assets)) {
+        counts.set(asset.name, (counts.get(asset.name) ?? 0) + asset.download_count);
+      }
       let attemptTotal = 0;
       let downloadTotal = 0;
 
       for (const [key, assets] of Object.entries(tracked)) {
-        const attempts = counts.get(assets.attempt) ?? 0;
+        const attempts = [].concat(assets.attempt).reduce((sum, name) => sum + (counts.get(name) ?? 0), 0);
         const downloads = [].concat(assets.download).reduce((sum, name) => sum + (counts.get(name) ?? 0), 0);
         attemptTotal += attempts;
         downloadTotal += downloads;
