@@ -14,6 +14,18 @@ A run only publishes when upstream changed (new HomeKit release or new esphome-r
 A red run means upstream changed something the patch or the configs depend on: read the failed step.
 Before relying on a new pre-release, run the checks below.
 
+## Virtual tests (no hardware)
+
+Each run also runs upstream's own tests at the exact versions it builds:
+
+- **ESPHome:** esphome-ratgdo's `tests/` (about 280 tests). They compile the real door-control C++ for the PC and drive it through a
+  simulated opener: Security+ 2.0 and 1.0 packets, dry-contact pulses and limit switches, encoder counts and
+  calibration, commands during a closing delay.
+- **HomeKit:** homekit-ratgdo's native PlatformIO tests (`test_core`, `test_integration`, `test_performance`, `test_hardware`).
+
+These cover the protocol and door logic. They do not cover our pins, the buzzer, Wi-Fi or the 1 MB flash, which only the
+bench checks below catch. The ESP8266 has no maintained full-chip simulator that runs these images with Wi-Fi.
+
 ## What the patch changes (HomeKit)
 
 Upstream HomeKit on ESP8266 has no buzzer, and it drives D8 as the "obstructed" status output. On these boards D8

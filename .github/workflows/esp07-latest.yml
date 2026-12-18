@@ -81,6 +81,23 @@ jobs:
           name: homekit
           path: out/*
 
+  esphome-tests:
+    # Upstream's host tests: the real ratgdo door-control C++ built for the PC and driven through a simulated
+    # opener (Sec+2, Sec+1, dry contact, encoder), at the same esphome-ratgdo commit the firmware is built from.
+    needs: versions
+    if: needs.versions.outputs.exists != 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ratgdo/esphome-ratgdo
+          ref: ${{ needs.versions.outputs.esphome }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-test.txt
+      - run: python -m pytest tests -q
+
   esphome:
     needs: versions
     if: needs.versions.outputs.exists != 'true' || github.event_name == 'workflow_dispatch'
@@ -117,7 +134,7 @@ jobs:
           path: out/*
 
   release:
-    needs: [versions, homekit, esphome]
+    needs: [versions, homekit, esphome, esphome-tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
