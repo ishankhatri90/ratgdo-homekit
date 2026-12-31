@@ -6,13 +6,15 @@ esphome:
   name: ${id_prefix}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
-  min_version: 2026.10.0
+  min_version: 2026.12.0
 
 # ESP-07 with 1 MB flash: same 1 MB layout and DOUT flash mode as the official D1 Mini Lite builds.
 esp8266:
   board: d1_mini_lite
+  restore_from_flash: true  # without it saved values survive a restart, but not a power cut
 
-# ratgdo component pinned to upstream commit 0981087516b07f4eb643dfef78a831e44399c3af (2026-12-18); bump deliberately.
+# ratgdo component pinned to upstream release v3570 (2026-12-25); bump deliberately. Versions before 2026-12-22 show a half-open door
+# with encoder as closed after a restart. v4241 and later do not build here: they need hardware timer 1, which the buzzer uses.
 external_components:
   - source:
       type: local
@@ -21,7 +23,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/ratgdo/esphome-ratgdo
-      ref: 0981087516b07f4eb643dfef78a831e44399c3af
+      ref: 1fbd0c61c5efecb58be25f2a557ede0b32ceaf50
 
 safe_mode:
 
@@ -82,10 +84,6 @@ ratgdo_beeper:
 rtttl:
   - id: ${id_prefix}_rtttl
     output: ${id_prefix}_buzzer_pwm
-    on_finished_playback:
-      then:
-        lambda: !lambda |-
-          id(${id_prefix}_beeper).finished_playback();
 
 switch:
   # Pre-close beep on/off (the beep plays while a Closing Delay counts down)

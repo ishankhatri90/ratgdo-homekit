@@ -5,7 +5,6 @@ from esphome.components.ratgdo import (
     RATGDO_CLIENT_SCHMEA,
     ratgdo_ns,
     register_ratgdo_child,
-    subscribe_door_action_delayed,
 )
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
@@ -32,4 +31,3 @@ async def to_code(config):
     cg.add(var.set_rtttl(await cg.get_variable(config[CONF_RTTTL])))
     cg.add(var.set_song(config[CONF_SONG]))
     await register_ratgdo_child(var, config)
-    subscribe_door_action_delayed()

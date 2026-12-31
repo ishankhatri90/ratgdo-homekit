@@ -1,9 +1,10 @@
-# Weekly builds of the latest upstream firmware for the ratgdo ESP-07 (1 MB) slim/mini boards.
+# Weekly builds of the firmware for the ratgdo ESP-07 (1 MB) slim/mini boards.
 # HomeKit: latest ratgdo/homekit-ratgdo release + esp07/homekit-esp07.patch (buzzer on D8, encoder, 1 MB).
-# ESPHome: esp07/esphome configs against the latest ratgdo/esphome-ratgdo main (Sec+2, Sec+1, dry contact + encoder,
-# dry contact + limit switches), all with the configurable pre-close beep.
-# Publishes a pre-release only when an upstream version changed; a failed patch or compile fails the run.
-name: ESP-07 1 MB builds (latest upstream)
+# ESPHome: esp07/esphome configs (Sec+2, Sec+1, dry contact + encoder, dry contact + limit switches), all with the
+# configurable pre-close beep, against the ratgdo/esphome-ratgdo version pinned in slim_pogo_packages/common.yaml:
+# its newest versions do not build with the buzzer (reason there).
+# Publishes a pre-release only when one of the two versions changed; a failed patch or compile fails the run.
+name: ESP-07 1 MB builds
 
 on:
   schedule:
@@ -22,12 +23,13 @@ jobs:
       tag: ${{ steps.v.outputs.tag }}
       exists: ${{ steps.v.outputs.exists }}
     steps:
+      - uses: actions/checkout@v4
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           hk=$(gh api repos/ratgdo/homekit-ratgdo/releases/latest --jq .tag_name)
-          es=$(git ls-remote https://github.com/ratgdo/esphome-ratgdo refs/heads/main | cut -c1-40)
+          es=$(grep -oP '^\s*ref: \K[0-9a-f]{40}$' esp07/esphome/slim_pogo_packages/common.yaml)
           tag="esp07-hk${hk#v}-esphome-${es:0:7}"
           echo "homekit=$hk" >> "$GITHUB_OUTPUT"
           echo "esphome=$es" >> "$GITHUB_OUTPUT"
@@ -123,9 +125,6 @@ jobs:
           key: esphome-pio-${{ matrix.variant }}-${{ needs.versions.outputs.esphome }}
           restore-keys: esphome-pio-${{ matrix.variant }}-
       - run: pip install esphome
-      - name: Point the configs at the latest esphome-ratgdo
-        working-directory: esp07/esphome
-        run: sed -i -E 's/^(\s*ref:\s*)[0-9a-f]{40}/\1${{ needs.versions.outputs.esphome }}/' slim_pogo_packages/common.yaml
       - name: Compile
         working-directory: esp07/esphome
         run: esphome compile slim-pogo_${{ matrix.variant }}.yaml
@@ -156,5 +155,5 @@ jobs:
           gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
             --title "ESP-07 1 MB: HomeKit ${{ needs.versions.outputs.homekit }}, ESPHome ratgdo ${TAG##*-}" \
-            --notes "Automatic build of the latest upstream firmware for the ESP-07 1 MB boards. Flash HomeKit over USB (too big for Wi-Fi updates on 1 MB). ESPHome: *.factory.bin over USB, *.ota.bin for Wi-Fi updates. Untested until checked on the bench (esp07/TESTING.md)." \
+            --notes "Automatic build for the ESP-07 1 MB boards: latest HomeKit release, ESPHome ratgdo version from esp07/esphome. Flash HomeKit over USB (too big for Wi-Fi updates on 1 MB). ESPHome: *.factory.bin over USB, *.ota.bin for Wi-Fi updates. Untested until checked on the bench (esp07/TESTING.md)." \
             *

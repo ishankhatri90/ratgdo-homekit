@@ -12,7 +12,7 @@ The workflow `.github/workflows/esp07-latest.yml` builds every Monday (or from *
 | `esphome-ratgdo-1mb-drycontact_enc.*.bin` | ESPHome, dry contact + quadrature encoder on IN A/IN B | same |
 | `esphome-ratgdo-1mb-drycontact_limits.*.bin` | ESPHome, dry contact + open/close limit switches on IN A/IN B | same |
 
-A run only publishes when upstream changed (new HomeKit release or new esphome-ratgdo commit), as a **pre-release**.
+A run only publishes a new HomeKit release or a newly pinned esphome-ratgdo version (`esphome/slim_pogo_packages/common.yaml`), as a **pre-release**.
 A red run means upstream changed something the patch or the configs depend on: read the failed step.
 Before relying on a new pre-release, run the checks below.
 
@@ -25,8 +25,10 @@ Each run also runs upstream's own tests at the exact versions it builds:
   calibration, commands during a closing delay.
 - **HomeKit:** homekit-ratgdo's native PlatformIO tests (`test_core`, `test_integration`, `test_performance`, `test_hardware`).
 
-These cover the protocol and door logic. They do not cover our pins, the buzzer, Wi-Fi or the 1 MB flash, which only the
-bench checks below catch. The ESP8266 has no maintained full-chip simulator that runs these images with Wi-Fi.
+These cover the protocol and door logic. They do not cover our pins, the buzzer, Wi-Fi or the 1 MB flash, which the
+bench checks below catch. For release v3570 of esphome-ratgdo the four ESPHome images also ran in
+[digitake/esp8266-emulator](https://github.com/digitake/esp8266-emulator) with a simulated Mini, openers and Home Assistant:
+door commands, beep, and settings and door position after a power cut.
 
 ## What the patch changes (HomeKit)
 
@@ -67,7 +69,7 @@ Power the D1 Mini from USB-C and open a serial monitor at 115200 baud.
      2. Set **Closing Delay** to 5 s and press **Close**: it beeps for 5 s, then the door command goes out.
      3. Turn **Pre-close beep** off: the same close is silent.
      4. **Beeper volume** at 10 % and 100 % changes the loudness.
-     5. Reboot: both settings are kept.
+     5. Wait a minute, unplug the power and plug it in again: both settings are kept. A reboot alone does not show a loss.
    - HomeKit:
      1. Set a time-to-close delay and tick **Beep during time-to-close**, then close from the Home app: it beeps during the delay.
      2. Untick it: the delay is silent.
@@ -107,6 +109,7 @@ Power the D1 Mini from USB-C and open a serial monitor at 115200 baud.
 1. Plug in the encoder and turn it by hand: **Encoder** steps rise one way and fall the other.
 2. **Encoder Reverse** flips the direction.
 3. On a door: run one full open and one full close to calibrate. Position and the open/closed state then follow the encoder.
-4. **Encoder Calibration Reset** clears it.
-5. HomeKit: choose Dry contact, enable the encoder on the web page and reboot. Watch the encoder position in the status page.
+4. Stop the door halfway, wait a minute and cut the power: it still shows the same position afterwards.
+5. **Encoder Calibration Reset** clears it.
+6. HomeKit: choose Dry contact, enable the encoder on the web page and reboot. Watch the encoder position in the status page.
    - This is the least-tested path: upstream only ships the encoder on ESP32.

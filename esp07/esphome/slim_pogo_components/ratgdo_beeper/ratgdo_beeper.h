@@ -1,28 +1,18 @@
 #pragma once
-// shortcut: local copy of upstream beeper minus its esp32 DEPENDENCIES; drop when upstream supports esp8266
+// shortcut: own beeper because upstream's still needs an ESP32; drop when upstream supports esp8266
 #include "esphome/components/ratgdo/ratgdo.h"
 #include "esphome/components/rtttl/rtttl.h"
 #include "esphome/core/component.h"
 
 namespace esphome::ratgdo {
 
-// Plays the song when a delayed door action starts and repeats it until the delay ends.
+// Plays the song again and again while a delayed door action waits. It looks by itself instead of waiting for
+// rtttl's on_finished_playback: that comes while rtttl is still stopping, and a song started there is cut off.
 class RATGDOBeeper : public RATGDOClient, public Component {
 public:
-    void setup() override
+    void loop() override
     {
-        this->parent_->subscribe_door_action_delayed([this](DoorActionDelayed state) {
-            if (state == DoorActionDelayed::YES && this->enabled_) {
-                this->repeat_ = true;
-                this->beeper_->play(this->song_);
-            } else if (state == DoorActionDelayed::NO) {
-                this->repeat_ = false;
-            }
-        });
-    }
-    void finished_playback()
-    {
-        if (this->repeat_)
+        if (this->enabled_ && *this->parent_->door_action_delayed == DoorActionDelayed::YES && !this->beeper_->is_playing())
             this->beeper_->play(this->song_);
     }
     void set_enabled(bool enabled) { this->enabled_ = enabled; }
@@ -32,7 +22,6 @@ public:
 protected:
     rtttl::Rtttl* beeper_;
     std::string song_;
-    bool repeat_{false};
     bool enabled_{true};
 };
 
