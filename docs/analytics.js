@@ -43,19 +43,19 @@ if (analyticsRoot) {
     },
     "esphome-secplus2": {
       attempt: ["install-esphome-secplus2-1mb.txt", "install-mini-esphome-secplusv2.txt"],
-      download: ["esphome-ratgdo-1mb-secplusv2.factory.bin", "esphome-ratgdo-1mb-secplusv2.ota.bin", "esphome-ratgdo-mini-1mb-secplusv2.factory.bin", "esphome-ratgdo-mini-1mb-secplusv2.ota.bin", "esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],
+      download: ["esphome-ratgdo-v3570-1mb-secplusv2.factory.bin", "esphome-ratgdo-v3570-1mb-secplusv2.ota.bin", "esphome-ratgdo-1mb-secplusv2.factory.bin", "esphome-ratgdo-1mb-secplusv2.ota.bin", "esphome-ratgdo-mini-1mb-secplusv2.factory.bin", "esphome-ratgdo-mini-1mb-secplusv2.ota.bin", "esphome-ratgdo-v25-1mb-secplus2-captive.bin", "esphome-ratgdo-v25-1mb-secplus2.bin"],
     },
     "esphome-secplus1": {
       attempt: ["install-esphome-secplus1-1mb.txt", "install-mini-esphome-secplusv1.txt"],
-      download: ["esphome-ratgdo-1mb-secplusv1.factory.bin", "esphome-ratgdo-1mb-secplusv1.ota.bin", "esphome-ratgdo-mini-1mb-secplusv1.factory.bin", "esphome-ratgdo-mini-1mb-secplusv1.ota.bin", "esphome-ratgdo-v25-1mb-secplus1-captive.bin", "esphome-ratgdo-v25-1mb-secplus1.bin"],
+      download: ["esphome-ratgdo-v3570-1mb-secplusv1.factory.bin", "esphome-ratgdo-v3570-1mb-secplusv1.ota.bin", "esphome-ratgdo-1mb-secplusv1.factory.bin", "esphome-ratgdo-1mb-secplusv1.ota.bin", "esphome-ratgdo-mini-1mb-secplusv1.factory.bin", "esphome-ratgdo-mini-1mb-secplusv1.ota.bin", "esphome-ratgdo-v25-1mb-secplus1-captive.bin", "esphome-ratgdo-v25-1mb-secplus1.bin"],
     },
     "esphome-drycontact-enc": {
       attempt: ["install-esphome-drycontact-enc-1mb.txt", "install-mini-esphome-drycontact-enc.txt"],
-      download: ["esphome-ratgdo-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-1mb-drycontact_enc.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.ota.bin"],
+      download: ["esphome-ratgdo-v3570-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-v3570-1mb-drycontact_enc.ota.bin", "esphome-ratgdo-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-1mb-drycontact_enc.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_enc.ota.bin"],
     },
     "esphome-drycontact-limits": {
       attempt: ["install-esphome-drycontact-limits-1mb.txt", "install-mini-esphome-drycontact-limits.txt"],
-      download: ["esphome-ratgdo-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-1mb-drycontact_limits.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.ota.bin"],
+      download: ["esphome-ratgdo-v3570-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-v3570-1mb-drycontact_limits.ota.bin", "esphome-ratgdo-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-1mb-drycontact_limits.ota.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.factory.bin", "esphome-ratgdo-mini-1mb-drycontact_limits.ota.bin"],
     },
   };
 

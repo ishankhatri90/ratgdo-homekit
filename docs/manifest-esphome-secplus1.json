@@ -1,6 +1,6 @@
 {
   "name": "RATGDO ESPHome (ESP8266 1 MB) - Security+ 1.0",
-  "version": "esphome-ratgdo 0981087",
+  "version": "esphome-ratgdo v3570",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 15,
   "builds": [

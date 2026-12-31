@@ -20,7 +20,7 @@ Before relying on a new pre-release, run the checks below.
 
 Each run also runs upstream's own tests at the exact versions it builds:
 
-- **ESPHome:** esphome-ratgdo's `tests/` (about 280 tests). They compile the real door-control C++ for the PC and drive it through a
+- **ESPHome:** esphome-ratgdo's `tests/` (about 7500 tests at v3570). They compile the real door-control C++ for the PC and drive it through a
   simulated opener: Security+ 2.0 and 1.0 packets, dry-contact pulses and limit switches, encoder counts and
   calibration, commands during a closing delay.
 - **HomeKit:** homekit-ratgdo's native PlatformIO tests (`test_core`, `test_integration`, `test_performance`, `test_hardware`).
