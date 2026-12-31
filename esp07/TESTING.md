@@ -28,7 +28,7 @@ Each run also runs upstream's own tests at the exact versions it builds:
 These cover the protocol and door logic. They do not cover our pins, the buzzer, Wi-Fi or the 1 MB flash, which the
 bench checks below catch. For release v3570 of esphome-ratgdo the four ESPHome images also ran in
 [digitake/esp8266-emulator](https://github.com/digitake/esp8266-emulator) with a simulated Mini, openers and Home Assistant:
-door commands, beep, and settings and door position after a power cut.
+door commands, beep, settings and door position after a power cut, and the Wi-Fi after an update from an older build.
 
 ## What the patch changes (HomeKit)
 
@@ -78,7 +78,8 @@ Power the D1 Mini from USB-C and open a serial monitor at 115200 baud.
    - No sensor connected: the device shows obstructed (no sensor pulses).
    - Sensors connected and clear: it shows clear.
    - Block the beam: it shows obstructed and **the buzzer stays silent** (this catches the D8 conflict).
-5. **Wi-Fi update (ESPHome only).** Upload the matching `.ota.bin` from the web page or with `esphome upload`; the device must come back up.
+5. **Wi-Fi update (ESPHome only).** Upload the matching `.ota.bin` from the web page or with `esphome upload`; the device must come back up
+   on the same Wi-Fi, whatever build it had before (`on_boot` in `common.yaml` finds it). An update from a build before 31 December 2026 still resets the settings once.
    - HomeKit's web update is expected to refuse with "not enough space" on 1 MB.
 
 ## Per opener type

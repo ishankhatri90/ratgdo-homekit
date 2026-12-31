@@ -7,6 +7,22 @@ esphome:
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
   min_version: 2026.12.0
+  on_boot:
+    # ESPHome puts each saved value behind the one before, so a build that saves more or fewer of them does not find the Wi-Fi of the
+    # last one. Then look for it in the whole settings area and save it again, as the setup page does: an update keeps the Wi-Fi.
+    priority: 225  # after Wi-Fi (250), before Improv (200) treats the board as a new one
+    then:
+      - lambda: |-
+          if (wifi::global_wifi_component->has_sta()) return;
+          uint32_t record[26];  // name and password in 25 words, then their checksum
+          wifi::SavedWifiSettings saved;
+          for (uint32_t i = 0; i <= 128 - 26; i++) {
+            ESP.flashRead(0xFB000 + i * 4, record, sizeof(record));  // the settings area with 1 MB flash
+            if (rtc_pref_decode(record, 88491487, 25, (uint8_t *) &saved, sizeof(saved)) && saved.ssid[0]) {
+              wifi::global_wifi_component->save_wifi_sta(saved.ssid, saved.password);
+              return;
+            }
+          }
 
 # ESP-07 with 1 MB flash: same 1 MB layout and DOUT flash mode as the official D1 Mini Lite builds.
 esp8266:
