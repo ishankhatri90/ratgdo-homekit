@@ -22,7 +22,7 @@ jobs:
           [ -f "$f" ] || echo "date,release,file,downloads" > "$f"
           today=$(date -u +%F)
           grep -q "^$today," "$f" && exit 0
-          for tag in v2.2.7-1mb v2.2.5-1mb; do
+          for tag in v2.2.7-1mb v2.2.7-1mb-20261231 v2.2.5-1mb; do
             gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
               --jq ".assets[] | select(.name | test(\"\\\\.(bin|txt)$\")) | \"$today,$tag,\(.name),\(.download_count)\"" >> "$f"
           done

@@ -1,5 +1,5 @@
-// Counters live on the current release; totals add up every release listed.
-const RELEASE_TAGS = ["v2.2.7-1mb", "v2.2.5-1mb"];
+// Counters live on the first release listed; totals add up all of them.
+const RELEASE_TAGS = ["v2.2.7-1mb", "v2.2.7-1mb-20261231", "v2.2.5-1mb"];
 const RELEASE_DOWNLOAD = `https://github.com/ishankhatri90/ratgdo-homekit/releases/download/${RELEASE_TAGS[0]}/`;
 
 document.addEventListener("click", (event) => {
